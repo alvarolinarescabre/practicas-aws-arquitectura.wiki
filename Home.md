@@ -5,7 +5,7 @@
 ## 1. Conocimientos Esenciales de AWS
 
 1. [IAM básico: usuarios, grupos, roles y políticas gestionadas vs. inline](https://github.com/alvarolinarescabre/fundamentos-iam-basico)
-2. [Configuración de AWS CLI: perfiles, credenciales, regiones por defecto y primeros comandos]()
+2. [Configuración de AWS CLI: perfiles, credenciales, regiones por defecto y primeros comandos](https://github.com/alvarolinarescabre/fundamentos-aws-cli-basico)
 3. [EC2 fundamentos: lanzar una instancia, Security Groups básicos y conexión vía Session Manager]()
 4. [S3 fundamentos: crear un bucket, subir/descargar objetos, y permisos básicos]()
 5. [RDS fundamentos: crear una instancia de base de datos y conectarse desde un cliente]()
