@@ -18,7 +18,7 @@
 2. [Roles IAM con `AssumeRole` y políticas de confianza (trust policies) dentro de una misma cuenta](https://github.com/alvarolinarescabre/identidad-gobernanza-iam-assumerole-trust-policies)
 3. [Simulador de políticas IAM (Policy Simulator) y validación de políticas con IAM Access Analyzer](https://github.com/alvarolinarescabre/identidad-gobernanza-simulador-iam)
 4. [IAM Access Analyzer: detección de accesos no deseados y validación de políticas antes de aplicarlas](https://github.com/alvarolinarescabre/identidad-gobernanza-iam-analyzer)
-5. [Políticas basadas en recursos: bucket policies de S3 y políticas de KMS key, y cómo se combinan con políticas identity-based]()
+5. [Políticas basadas en recursos: bucket policies de S3 y políticas de KMS key, y cómo se combinan con políticas identity-based](https://github.com/alvarolinarescabre/identidad-gobernanza-policies-resources-based)
 
 
 ---
