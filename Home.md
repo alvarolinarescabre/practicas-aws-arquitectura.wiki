@@ -1,0 +1,131 @@
+# Prácticas AWS Solutions Architect
+
+---
+
+## 1. Conocimientos Esenciales de AWS
+
+1. IAM básico: usuarios, grupos, roles y políticas gestionadas vs. inline
+2. AWS CLI y CloudShell: configuración de perfiles y primeros comandos
+3. Estructura de una cuenta AWS: regiones, zonas de disponibilidad y Free Tier
+4. AWS Organizations: creación de una organización y cuentas miembro básicas
+5. Introducción a CloudFormation: tu primera plantilla y stack
+
+---
+
+## 2. Diseño de Soluciones de Identidad y Gobernanza – Parte I
+
+1. IAM avanzado: políticas basadas en condiciones y límites de permisos (permission boundaries)
+2. Roles cross-account: acceso delegado entre cuentas AWS
+3. AWS SSO / IAM Identity Center: acceso centralizado multi-cuenta
+4. AWS Organizations: Service Control Policies (SCPs) para gobernanza
+5. Federación de identidades: integración con proveedores SAML/OIDC externos
+
+---
+
+## 3. Diseño de Soluciones de Identidad y Gobernanza – Parte II
+
+1. [Auditoría y Auto-Remediación de Buckets S3 Públicos](https://github.com/alvarolinarescabre/auditoria-bucket-s3)
+2. [Auditoría y Bloqueo de Escalada de Privilegios en Tiempo Real](https://github.com/alvarolinarescabre/01-auditoria-bloque-de-escalada-de-usuario-iam)
+3. [Auditoría Automatizada de Exposición de Secretos](https://github.com/alvarolinarescabre/auditoria-automatizada-exposicion-secretos)
+4. [Auditoría de cumplimiento para detectar puertos](https://github.com/alvarolinarescabre/auditoria-regla-cumplimiento-detectar-puertos)
+5. [Auditoría de creación de Access Keys sin MFA](https://github.com/alvarolinarescabre/auditoria-access-keys-sin-mfa)
+
+---
+
+## 4. Diseño de Soluciones de Monitorización
+
+1. CloudWatch: métricas, dashboards y alarmas compuestas
+2. CloudTrail: auditoría de API calls y detección de actividad anómala
+3. AWS X-Ray: trazabilidad distribuida en arquitecturas serverless
+4. Amazon Managed Grafana + Prometheus: observabilidad unificada
+5. AWS Health Dashboard y Trusted Advisor: monitorización proactiva de la cuenta
+
+---
+
+## 5. Diseño de Soluciones de Almacenamiento de Datos – Parte I
+
+1. S3: clases de almacenamiento, versionado y políticas de ciclo de vida
+2. EBS: tipos de volumen, snapshots y estrategias de backup
+3. EFS: sistemas de archivos compartidos y rendimiento
+4. S3 Object Lock y replicación multi-región para inmutabilidad y DR
+5. AWS Backup: políticas centralizadas de respaldo multi-servicio
+
+---
+
+## 6. Diseño de Soluciones de Almacenamiento de Datos – Parte II
+
+1. RDS: Multi-AZ, Read Replicas y estrategias de failover
+2. DynamoDB: modelado de datos, claves primarias e índices secundarios
+3. ElastiCache: patrones de caché (cache-aside, write-through)
+4. Amazon Redshift: introducción a data warehousing y consultas analíticas
+5. AWS DMS: migración de bases de datos heterogéneas hacia AWS
+
+---
+
+## 7. Diseño de Soluciones de Integración de Aplicaciones
+
+1. SQS y SNS: colas, tópicos y patrones fan-out
+2. EventBridge: arquitecturas orientadas a eventos y reglas de filtrado
+3. Step Functions: orquestación de flujos con manejo de errores y compensación
+4. API Gateway: APIs REST/HTTP con autorización e integración con Lambda
+5. AWS AppSync: APIs GraphQL para aplicaciones en tiempo real
+
+---
+
+## 8. Diseño de Soluciones de Red – Parte I
+
+1. VPC: subredes, tablas de rutas, Internet Gateway y NAT Gateway
+2. Security Groups vs. Network ACLs: filtrado con y sin estado
+3. VPC Peering: conectividad punto a punto entre VPCs
+4. VPC Endpoints: acceso privado a servicios AWS sin salir a internet
+5. Elastic Load Balancing: ALB, NLB y estrategias de enrutamiento
+
+---
+
+## 9. Diseño de Soluciones de Red – Parte II
+
+1. AWS Transit Gateway: conectividad hub-and-spoke a escala
+2. Site-to-Site VPN y Direct Connect: conectividad híbrida
+3. Route 53: políticas de enrutamiento avanzadas (latencia, geolocalización, failover)
+4. AWS Global Accelerator: enrutamiento global con IP anycast
+5. VPC Flow Logs y AWS Network Firewall: auditoría y protección de tráfico
+
+---
+
+## 10. Diseño de Soluciones de Infraestructura – Parte I
+
+1. EC2: tipos de instancia, Auto Scaling Groups y políticas de escalado
+2. Lambda: fundamentos serverless, límites y patrones de invocación
+3. ECS con Fargate: contenedores gestionados sin administrar servidores
+4. EKS: fundamentos de Kubernetes gestionado en AWS
+5. Elastic Beanstalk: despliegue simplificado de aplicaciones web
+
+---
+
+## 11. Diseño de Soluciones de Infraestructura – Parte II
+
+1. Infraestructura como Código: CloudFormation avanzado (nested stacks, macros)
+2. AWS CDK: definición de infraestructura con lenguajes de programación
+3. CI/CD en AWS: CodePipeline, CodeBuild y CodeDeploy
+4. AWS Systems Manager: gestión de parches, sesiones y automatización de flotas
+5. Estrategias de migración: AWS Application Migration Service (MGN) y patrones de las 6 R's
+
+---
+
+## 12. Diseño de Soluciones de Continuidad del Negocio
+
+1. Estrategias de backup y recuperación: RPO/RTO y AWS Backup
+2. Arquitecturas Multi-AZ: alta disponibilidad dentro de una región
+3. Disaster Recovery: pilot light, warm standby y multi-sitio activo-activo
+4. AWS Elastic Disaster Recovery (DRS): recuperación ante desastres gestionada
+5. Simulacros de failover: pruebas controladas de conmutación por error
+
+---
+
+## 13. Controles de Seguridad
+
+1. Cifrado en reposo y en tránsito: KMS, ACM y gestión de claves
+2. AWS WAF y Shield: protección contra ataques web y DDoS
+3. GuardDuty y Security Hub: detección de amenazas y postura de seguridad centralizada
+4. AWS Inspector: evaluación de vulnerabilidades en cargas de trabajo
+5. Respuesta a incidentes: aislamiento automatizado y forense básico en AWS
