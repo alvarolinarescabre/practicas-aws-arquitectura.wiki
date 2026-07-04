@@ -15,10 +15,11 @@
 ## 2. Diseño de Soluciones de Identidad y Gobernanza – Parte I
 
 1. [IAM avanzado: políticas basadas en condiciones y límites de permisos (permission boundaries)](https://github.com/alvarolinarescabre/identidad-gobernanza-iam-avanzado/wiki)
-2. Roles cross-account: acceso delegado entre cuentas AWS
-3. AWS SSO / IAM Identity Center: acceso centralizado multi-cuenta
-4. AWS Organizations: Service Control Policies (SCPs) para gobernanza
-5. Federación de identidades: integración con proveedores SAML/OIDC externos
+2. [Roles IAM con `AssumeRole` y políticas de confianza (trust policies) dentro de una misma cuenta]()
+3. [STS y credenciales temporales: `GetSessionToken`, `AssumeRole` con MFA obligatorio y duración de sesión limitada]()
+4. [IAM Access Analyzer: detección de accesos no deseados y validación de políticas antes de aplicarlas]()
+5. [Políticas basadas en recursos: bucket policies de S3 y políticas de KMS key, y cómo se combinan con políticas identity-based]()
+
 
 ---
 
