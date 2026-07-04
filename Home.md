@@ -55,11 +55,11 @@
 
 ## 6. Diseño de Soluciones de Almacenamiento de Datos – Parte II
 
-1. RDS: Multi-AZ, Read Replicas y estrategias de failover
-2. DynamoDB: modelado de datos, claves primarias e índices secundarios
-3. ElastiCache: patrones de caché (cache-aside, write-through)
-4. Amazon Redshift: introducción a data warehousing y consultas analíticas
-5. AWS DMS: migración de bases de datos heterogéneas hacia AWS
+1. [Database DynamoDB - tablas, claves primarias y CRUD basico](https://github.com/alvarolinarescabre/database-dynamodb-crud)
+2. [Database SQS: Colas estándar, visibilidad de mensajes y dead-letter queues](https://github.com/alvarolinarescabre/database-fudamentos-sqs)
+3. [Database ElastiCache para Redis — Cache-aside pattern delante de RDS](https://github.com/alvarolinarescabre/database-elasticache-redis-rds)
+4. [Database RDS Read Replicas: Escalado de lecturas y replicación asíncrona](https://github.com/alvarolinarescabre/database-rds-replicas)
+5. [AWS DMS: migración de bases de datos heterogéneas hacia AWS]()
 
 ---
 
