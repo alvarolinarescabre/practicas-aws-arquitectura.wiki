@@ -89,7 +89,7 @@
 2. [Networking ALB + Path-Based Routing — Enrutamiento por ruta hacia múltiples Target Groups](https://github.com/alvarolinarescabre/networking-alb-path-based-routing)
 3. [Networking Route 53: políticas de enrutamiento avanzadas (latencia, geolocalización, failover)](https://github.com/alvarolinarescabre/networking-route53-advanced)
 4. [Networking AWS Global Accelerator: enrutamiento global con IP anycast](https://github.com/alvarolinarescabre/networking-aws-global-accelerator)
-5. VPC Flow Logs y AWS Network Firewall: auditoría y protección de tráfico
+5. [Networking VPC Flow Logs y AWS Network Firewall: auditoría y protección de tráfico](https://github.com/alvarolinarescabre/networking-vpc-flow-logs-and-aws-network-firewall)
 
 ---
 
