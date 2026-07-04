@@ -35,11 +35,11 @@
 
 ## 4. Diseño de Soluciones de Monitorización
 
-1. CloudWatch: métricas, dashboards y alarmas compuestas
-2. CloudTrail: auditoría de API calls y detección de actividad anómala
-3. AWS X-Ray: trazabilidad distribuida en arquitecturas serverless
-4. Amazon Managed Grafana + Prometheus: observabilidad unificada
-5. AWS Health Dashboard y Trusted Advisor: monitorización proactiva de la cuenta
+1. [Métricas y Dashboards con CloudWatch](https://github.com/alvarolinarescabre/observabilidad-metricas-dashboard-clodwatch)
+2. [Alarmas y Notificaciones](https://github.com/alvarolinarescabre/observabilidad-alarmas-notificaciones)
+3. [Logs centralizados con CloudWatch Logs](https://github.com/alvarolinarescabre/observabilidad-logs-centralizados)
+4. [Trazabilidad distribuida con X-Ray](https://github.com/alvarolinarescabre/observabilidad-x-ray)
+5. [Observabilidad de contenedores (ECS)](https://github.com/alvarolinarescabre/observabilidad-ecs-fargate-container-insights)
 
 ---
 
