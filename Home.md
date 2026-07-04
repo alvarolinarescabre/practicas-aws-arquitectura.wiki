@@ -75,11 +75,11 @@
 
 ## 8. Diseño de Soluciones de Red – Parte I
 
-1. VPC: subredes, tablas de rutas, Internet Gateway y NAT Gateway
-2. Security Groups vs. Network ACLs: filtrado con y sin estado
-3. VPC Peering: conectividad punto a punto entre VPCs
-4. VPC Endpoints: acceso privado a servicios AWS sin salir a internet
-5. Elastic Load Balancing: ALB, NLB y estrategias de enrutamiento
+1. [Networking Security Groups vs Network ACLs — Capas de filtrado con estado y sin estado](https://github.com/alvarolinarescabre/networking-security-groups-vs-nacls)
+2. [Networking VPC Peering — Conectividad entre VPCs con rutas y grupos de seguridad cruzados](https://github.com/alvarolinarescabre/neworking-vpc-peering)
+3. [Networking VPC Endpoints — Acceso privado a S3 y DynamoDB sin salir a internet](https://github.com/alvarolinarescabre/networking-vpc-endpoints)
+4. [Networking AWS Transit Gateway — Hub-and-spoke para múltiples VPCs y conectividad centralizada](https://github.com/alvarolinarescabre/networking-transit-gateway-hub-and-spoken)
+5. [Networking VPC Flow Logs + análisis de tráfico — Auditoría y detección de anomalías de red](https://github.com/alvarolinarescabre/networking-vpc-flow-logs)
 
 ---
 
