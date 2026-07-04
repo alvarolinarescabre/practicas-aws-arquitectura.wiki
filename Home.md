@@ -46,7 +46,7 @@
 ## 5. Diseño de Soluciones de Almacenamiento de Datos – Parte I
 
 1. S3: clases de almacenamiento, versionado y políticas de ciclo de vida
-2. EBS: tipos de volumen, snapshots y estrategias de backup
+2. [EBS: tipos de volumen, snapshots](https://github.com/alvarolinarescabre/storage-ebs-volumenes)
 3. EFS: sistemas de archivos compartidos y rendimiento
 4. S3 Object Lock y replicación multi-región para inmutabilidad y DR
 5. AWS Backup: políticas centralizadas de respaldo multi-servicio
