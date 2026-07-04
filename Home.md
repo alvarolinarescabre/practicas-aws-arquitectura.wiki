@@ -65,11 +65,11 @@
 
 ## 7. Diseño de Soluciones de Integración de Aplicaciones
 
-1. SQS y SNS: colas, tópicos y patrones fan-out
-2. EventBridge: arquitecturas orientadas a eventos y reglas de filtrado
-3. Step Functions: orquestación de flujos con manejo de errores y compensación
-4. API Gateway: APIs REST/HTTP con autorización e integración con Lambda
-5. AWS AppSync: APIs GraphQL para aplicaciones en tiempo real
+1. [Serverless Orquestation Step Functions — Máquina de estados secuencial con manejo de errores y reintentos](https://github.com/alvarolinarescabre/serverless-orq-step-functions)
+2. [Serverless Orquestation Integracion Serverless: EventBridge - bus personalizado y reglas de filtrado](https://github.com/alvarolinarescabre/serverless-orq-eventbridge)
+3. [Serverless Orquestation SNS + SQS Fan-out: Un evento, múltiples consumidores desacoplados](https://github.com/alvarolinarescabre/serverless-orq-fanout)
+4. [Serverless Orquestation EventBridge + Step Functions — Arquitectura orientada a eventos (coreografía vs orquestación)](https://github.com/alvarolinarescabre/serverless-orq-choreo-vs-orch)
+5. [Serverless Orquestation Step Functions — Patrón Saga para transacciones distribuidas con compensación](https://github.com/alvarolinarescabre/serverless-orq-saga-pattern)
 
 ---
 
