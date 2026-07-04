@@ -14,7 +14,7 @@
 
 ## 2. Diseño de Soluciones de Identidad y Gobernanza – Parte I
 
-1. IAM avanzado: políticas basadas en condiciones y límites de permisos (permission boundaries)
+1. [IAM avanzado: políticas basadas en condiciones y límites de permisos (permission boundaries)]()
 2. Roles cross-account: acceso delegado entre cuentas AWS
 3. AWS SSO / IAM Identity Center: acceso centralizado multi-cuenta
 4. AWS Organizations: Service Control Policies (SCPs) para gobernanza
