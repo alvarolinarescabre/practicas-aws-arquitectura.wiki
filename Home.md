@@ -99,7 +99,7 @@
 2. [Lambda: fundamentos serverless, límites y patrones de invocación](https://github.com/alvarolinarescabre/infraestructura-lambda-serverless)
 3. [ECS con Fargate: contenedores gestionados sin administrar servidores](https://github.com/alvarolinarescabre/infraestructura-ecs-fargate)
 4. [EKS: fundamentos de Kubernetes gestionado en AWS](https://github.com/alvarolinarescabre/infraestrutura-aws-eks)
-5. Elastic Beanstalk: despliegue simplificado de aplicaciones web
+5. [Elastic Beanstalk: despliegue simplificado de aplicaciones web](https://github.com/alvarolinarescabre/ifraestrutura-elastic-beanstalk)
 
 ---
 
