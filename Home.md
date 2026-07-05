@@ -1,353 +1,132 @@
-# Networking AWS PrivateLink — Publica tu Propio Servicio con VPC Endpoint Service
-
-## Objetivo
-
-Publicar un servicio propio detrás de un Network Load Balancer y exponerlo mediante un VPC Endpoint Service, para que otra VPC lo consuma de forma privada — sin peering, sin tránsito por internet, y sin superposición de CIDRs entre las dos VPCs.
-
-## Arquitectura
-
-```
-   VPC Proveedora (10.80.0.0/16)              VPC Consumidora (10.90.0.0/16)
-   ┌──────────────────────────┐               ┌──────────────────────────┐
-   │  SubnetBackend           │               │  SubnetConsumidor        │
-   │  10.80.1.0/24            │               │  10.90.1.0/24            │
-   │  [InstanciaBackend]      │               │  [InstanciaConsumidora]  │
-   │        │                 │               │        │                 │
-   │  Network Load Balancer   │               │  Interface Endpoints:    │
-   │        │                 │               │  - PrivateLink service   │
-   │  VPC Endpoint Service ───┼── PrivateLink ─┼──  - ssm                 │
-   └──────────────────────────┘               │  - ssmmessages          │
-                                                │  - ec2messages          │
-                                                └──────────────────────────┘
-```
-
-La subred consumidora es totalmente privada: sin Internet Gateway, sin NAT. La instancia se gestiona por SSM a través de Interface Endpoints, no por internet.
-
-## Prerrequisitos
-
-- AWS CLI configurado, región `eu-west-1`.
-- Ambas VPCs en la misma cuenta.
-
-## Paso 1: Despliega la VPC proveedora
-
-Guarda como `modulo8-privatelink-proveedor.yaml`:
-
-```yaml
-AWSTemplateFormatVersion: '2010-09-09'
-Description: 'Modulo 8 - AWS PrivateLink - VPC proveedora del servicio'
-
-Resources:
-
-  ProviderVpc:
-    Type: 'AWS::EC2::VPC'
-    Properties:
-      CidrBlock: '10.80.0.0/16'
-      EnableDnsSupport: true
-      EnableDnsHostnames: true
-
-  SubnetBackend:
-    Type: 'AWS::EC2::Subnet'
-    Properties:
-      VpcId: !Ref ProviderVpc
-      CidrBlock: '10.80.1.0/24'
-      AvailabilityZone: !Select [0, !GetAZs '']
-
-  BackendSecurityGroup:
-    Type: 'AWS::EC2::SecurityGroup'
-    Properties:
-      GroupDescription: 'Permite HTTP desde la propia VPC'
-      VpcId: !Ref ProviderVpc
-      SecurityGroupIngress:
-        - { IpProtocol: 'tcp', FromPort: 80, ToPort: 80, CidrIp: '10.80.0.0/16' }
-
-  BackendInstanceRole:
-    Type: 'AWS::IAM::Role'
-    Properties:
-      AssumeRolePolicyDocument:
-        Version: '2012-10-17'
-        Statement:
-          - Effect: Allow
-            Principal: { Service: 'ec2.amazonaws.com' }
-            Action: 'sts:AssumeRole'
-      ManagedPolicyArns:
-        - 'arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore'
-
-  BackendInstanceProfile:
-    Type: 'AWS::IAM::InstanceProfile'
-    Properties:
-      Roles: [ !Ref BackendInstanceRole ]
-
-  InstanciaBackend:
-    Type: 'AWS::EC2::Instance'
-    Properties:
-      ImageId: '{{resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64}}'
-      InstanceType: 't3.micro'
-      SubnetId: !Ref SubnetBackend
-      IamInstanceProfile: !Ref BackendInstanceProfile
-      SecurityGroupIds: [ !GetAtt BackendSecurityGroup.GroupId ]
-      UserData:
-        Fn::Base64: |
-          #!/bin/bash
-          mkdir -p /srv/www
-          echo "Hola desde el backend detras de PrivateLink" > /srv/www/index.html
-          cd /srv/www && nohup python3 -m http.server 80 &
-      Tags:
-        - { Key: Name, Value: 'InstanciaBackend' }
-
-  NetworkLoadBalancer:
-    Type: 'AWS::ElasticLoadBalancingV2::LoadBalancer'
-    Properties:
-      Type: 'network'
-      Scheme: 'internal'
-      Subnets: [ !Ref SubnetBackend ]
-
-  BackendTargetGroup:
-    Type: 'AWS::ElasticLoadBalancingV2::TargetGroup'
-    Properties:
-      VpcId: !Ref ProviderVpc
-      Protocol: 'TCP'
-      Port: 80
-      TargetType: 'instance'
-      Targets:
-        - { Id: !Ref InstanciaBackend, Port: 80 }
-      HealthCheckProtocol: 'TCP'
-
-  NLBListener:
-    Type: 'AWS::ElasticLoadBalancingV2::Listener'
-    Properties:
-      LoadBalancerArn: !Ref NetworkLoadBalancer
-      Protocol: 'TCP'
-      Port: 80
-      DefaultActions:
-        - { Type: 'forward', TargetGroupArn: !Ref BackendTargetGroup }
-
-  VPCEndpointService:
-    Type: 'AWS::EC2::VPCEndpointService'
-    Properties:
-      NetworkLoadBalancerArns: [ !Ref NetworkLoadBalancer ]
-      AcceptanceRequired: false
-
-Outputs:
-  EndpointServiceId:
-    Value: !Ref VPCEndpointService
-  InstanciaBackendId:
-    Value: !Ref InstanciaBackend
-```
-
-Despliega:
-
-```bash
-aws cloudformation deploy \
-  --template-file modulo8-privatelink-proveedor.yaml \
-  --stack-name Modulo8-PrivateLink-Proveedor \
-  --capabilities CAPABILITY_IAM \
-  --region eu-west-1
-```
-
-## Paso 2: Obtén el nombre completo del servicio
-
-```bash
-SERVICE_ID=$(aws cloudformation describe-stacks \
-  --stack-name Modulo8-PrivateLink-Proveedor --region eu-west-1 \
-  --query "Stacks[0].Outputs[?OutputKey=='EndpointServiceId'].OutputValue" --output text)
-
-SERVICE_NAME=$(aws ec2 describe-vpc-endpoint-service-configurations \
-  --service-ids "$SERVICE_ID" --region eu-west-1 \
-  --query "ServiceConfigurations[0].ServiceName" --output text)
-
-echo "Service Name: $SERVICE_NAME"
-```
-
-## Paso 3: Despliega la VPC consumidora
-
-Guarda como `modulo8-privatelink-consumidor.yaml`:
-
-```yaml
-AWSTemplateFormatVersion: '2010-09-09'
-Description: 'Modulo 8 - AWS PrivateLink - VPC consumidora del servicio'
-
-Parameters:
-  ServiceName:
-    Type: String
-    Description: 'ServiceName obtenido en el Paso 2'
-
-Resources:
-
-  ConsumerVpc:
-    Type: 'AWS::EC2::VPC'
-    Properties:
-      CidrBlock: '10.90.0.0/16'
-      EnableDnsSupport: true
-      EnableDnsHostnames: true
-
-  SubnetConsumidor:
-    Type: 'AWS::EC2::Subnet'
-    Properties:
-      VpcId: !Ref ConsumerVpc
-      CidrBlock: '10.90.1.0/24'
-      AvailabilityZone: !Select [0, !GetAZs '']
-
-  EndpointSecurityGroup:
-    Type: 'AWS::EC2::SecurityGroup'
-    Properties:
-      GroupDescription: 'Permite HTTP hacia el Interface Endpoint'
-      VpcId: !Ref ConsumerVpc
-      SecurityGroupIngress:
-        - { IpProtocol: 'tcp', FromPort: 80, ToPort: 80, CidrIp: '10.90.0.0/16' }
-
-  InterfaceEndpoint:
-    Type: 'AWS::EC2::VPCEndpoint'
-    Properties:
-      VpcId: !Ref ConsumerVpc
-      VpcEndpointType: 'Interface'
-      ServiceName: !Ref ServiceName
-      SubnetIds: [ !Ref SubnetConsumidor ]
-      SecurityGroupIds: [ !GetAtt EndpointSecurityGroup.GroupId ]
-
-  SsmEndpointsSecurityGroup:
-    Type: 'AWS::EC2::SecurityGroup'
-    Properties:
-      GroupDescription: 'Permite HTTPS desde la VPC hacia los endpoints de SSM'
-      VpcId: !Ref ConsumerVpc
-      SecurityGroupIngress:
-        - { IpProtocol: 'tcp', FromPort: 443, ToPort: 443, CidrIp: '10.90.0.0/16' }
-
-  SsmEndpoint:
-    Type: 'AWS::EC2::VPCEndpoint'
-    Properties:
-      VpcId: !Ref ConsumerVpc
-      VpcEndpointType: 'Interface'
-      ServiceName: !Sub 'com.amazonaws.${AWS::Region}.ssm'
-      SubnetIds: [ !Ref SubnetConsumidor ]
-      SecurityGroupIds: [ !GetAtt SsmEndpointsSecurityGroup.GroupId ]
-      PrivateDnsEnabled: true
-
-  SsmMessagesEndpoint:
-    Type: 'AWS::EC2::VPCEndpoint'
-    Properties:
-      VpcId: !Ref ConsumerVpc
-      VpcEndpointType: 'Interface'
-      ServiceName: !Sub 'com.amazonaws.${AWS::Region}.ssmmessages'
-      SubnetIds: [ !Ref SubnetConsumidor ]
-      SecurityGroupIds: [ !GetAtt SsmEndpointsSecurityGroup.GroupId ]
-      PrivateDnsEnabled: true
-
-  Ec2MessagesEndpoint:
-    Type: 'AWS::EC2::VPCEndpoint'
-    Properties:
-      VpcId: !Ref ConsumerVpc
-      VpcEndpointType: 'Interface'
-      ServiceName: !Sub 'com.amazonaws.${AWS::Region}.ec2messages'
-      SubnetIds: [ !Ref SubnetConsumidor ]
-      SecurityGroupIds: [ !GetAtt SsmEndpointsSecurityGroup.GroupId ]
-      PrivateDnsEnabled: true
-
-  ConsumerInstanceRole:
-    Type: 'AWS::IAM::Role'
-    Properties:
-      AssumeRolePolicyDocument:
-        Version: '2012-10-17'
-        Statement:
-          - Effect: Allow
-            Principal: { Service: 'ec2.amazonaws.com' }
-            Action: 'sts:AssumeRole'
-      ManagedPolicyArns:
-        - 'arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore'
-
-  ConsumerInstanceProfile:
-    Type: 'AWS::IAM::InstanceProfile'
-    Properties:
-      Roles: [ !Ref ConsumerInstanceRole ]
-
-  ConsumerInstanceSG:
-    Type: 'AWS::EC2::SecurityGroup'
-    Properties:
-      GroupDescription: 'Instancia de prueba'
-      VpcId: !Ref ConsumerVpc
-
-  InstanciaConsumidora:
-    Type: 'AWS::EC2::Instance'
-    Properties:
-      ImageId: '{{resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64}}'
-      InstanceType: 't3.micro'
-      SubnetId: !Ref SubnetConsumidor
-      IamInstanceProfile: !Ref ConsumerInstanceProfile
-      SecurityGroupIds: [ !GetAtt ConsumerInstanceSG.GroupId ]
-      Tags:
-        - { Key: Name, Value: 'InstanciaConsumidora' }
-
-Outputs:
-  InstanciaConsumidoraId:
-    Value: !Ref InstanciaConsumidora
-  InterfaceEndpointId:
-    Value: !Ref InterfaceEndpoint
-```
-
-Despliega, pasando el `ServiceName` del Paso 2:
-
-```bash
-aws cloudformation deploy \
-  --template-file modulo8-privatelink-consumidor.yaml \
-  --stack-name Modulo8-PrivateLink-Consumidor \
-  --parameter-overrides ServiceName="$SERVICE_NAME" \
-  --capabilities CAPABILITY_IAM \
-  --region eu-west-1
-```
-
-⏱️ Espera 1-2 minutos tras el `CREATE_COMPLETE` a que los cuatro Interface Endpoints pasen a `available` antes de intentar conectar por SSM.
-
-## Paso 4: Conéctate a la instancia consumidora
-
-```bash
-INSTANCE_ID=$(aws cloudformation describe-stacks \
-  --stack-name Modulo8-PrivateLink-Consumidor --region eu-west-1 \
-  --query "Stacks[0].Outputs[?OutputKey=='InstanciaConsumidoraId'].OutputValue" --output text)
-
-aws ssm describe-instance-information \
-  --filters "Key=InstanceIds,Values=$INSTANCE_ID" --region eu-west-1
-```
-
-Si `PingStatus` no aparece o no es `"Online"`, reinicia la instancia para forzar el registro:
-
-```bash
-aws ec2 reboot-instances --instance-ids "$INSTANCE_ID" --region eu-west-1
-```
-
-Cuando esté online:
-
-```bash
-aws ssm start-session --target "$INSTANCE_ID" --region eu-west-1
-```
-
-## Paso 5: Obtén el DNS del endpoint de PrivateLink
-
-```bash
-ENDPOINT_ID=$(aws cloudformation describe-stacks \
-  --stack-name Modulo8-PrivateLink-Consumidor --region eu-west-1 \
-  --query "Stacks[0].Outputs[?OutputKey=='InterfaceEndpointId'].OutputValue" --output text)
-
-aws ec2 describe-vpc-endpoints --vpc-endpoint-ids "$ENDPOINT_ID" --region eu-west-1 \
-  --query "VpcEndpoints[0].DnsEntries[0].DnsName" --output text
-```
-
-## Paso 6: Prueba la conectividad privada
-
-Desde la sesión SSM abierta en el Paso 4:
-
-```bash
-curl http://<DNS_NAME_DEL_ENDPOINT>
-```
-
-Debe responder `Hola desde el backend detras de PrivateLink`. El tráfico viaja íntegramente por la red interna de AWS.
-
-## Paso 7: Limpieza
-
-```bash
-aws cloudformation delete-stack --stack-name Modulo8-PrivateLink-Consumidor --region eu-west-1
-aws cloudformation wait stack-delete-complete --stack-name Modulo8-PrivateLink-Consumidor --region eu-west-1
-
-aws cloudformation delete-stack --stack-name Modulo8-PrivateLink-Proveedor --region eu-west-1
-aws cloudformation wait stack-delete-complete --stack-name Modulo8-PrivateLink-Proveedor --region eu-west-1
-```
-
-💰 El Network Load Balancer y los cuatro Interface Endpoints (PrivateLink + 3 de SSM) facturan por hora activa. Bórralos al terminar.
+# Prácticas AWS Solutions Architect
+
+---
+
+## 1. Conocimientos Esenciales de AWS
+
+1. [IAM básico: usuarios, grupos, roles y políticas gestionadas vs. inline](https://github.com/alvarolinarescabre/fundamentos-iam-basico)
+2. [Configuración de AWS CLI: perfiles, credenciales, regiones por defecto y primeros comandos](https://github.com/alvarolinarescabre/fundamentos-aws-cli-basico)
+3. [EC2 fundamentos: lanzar una instancia, Security Groups básicos y conexión vía Session Manager](https://github.com/alvarolinarescabre/fundamentos-ec2)
+4. [S3 fundamentos: crear un bucket, subir/descargar objetos, y permisos básicos](https://github.com/alvarolinarescabre/fundamentos-s3)
+5. [Fundamentos RDS Multi-AZ, backups automaticos y snapshots](https://github.com/alvarolinarescabre/fundamentos-rds)
+
+---
+
+## 2. Diseño de Soluciones de Identidad y Gobernanza – Parte I
+
+1. [IAM avanzado: políticas basadas en condiciones y límites de permisos (permission boundaries)](https://github.com/alvarolinarescabre/identidad-gobernanza-iam-avanzado/wiki)
+2. [Roles IAM con `AssumeRole` y políticas de confianza (trust policies) dentro de una misma cuenta](https://github.com/alvarolinarescabre/identidad-gobernanza-iam-assumerole-trust-policies)
+3. [Simulador de políticas IAM (Policy Simulator) y validación de políticas con IAM Access Analyzer](https://github.com/alvarolinarescabre/identidad-gobernanza-simulador-iam)
+4. [IAM Access Analyzer: detección de accesos no deseados y validación de políticas antes de aplicarlas](https://github.com/alvarolinarescabre/identidad-gobernanza-iam-analyzer)
+5. [Políticas basadas en recursos: bucket policies de S3 y políticas de KMS key, y cómo se combinan con políticas identity-based](https://github.com/alvarolinarescabre/identidad-gobernanza-policies-resources-based)
+
+
+---
+
+## 3. Diseño de Soluciones de Identidad y Gobernanza – Parte II
+
+1. [Auditoría y Auto-Remediación de Buckets S3 Públicos](https://github.com/alvarolinarescabre/auditoria-bucket-s3)
+2. [Auditoría y Bloqueo de Escalada de Privilegios en Tiempo Real](https://github.com/alvarolinarescabre/01-auditoria-bloque-de-escalada-de-usuario-iam)
+3. [Auditoría Automatizada de Exposición de Secretos](https://github.com/alvarolinarescabre/auditoria-automatizada-exposicion-secretos)
+4. [Auditoría de cumplimiento para detectar puertos](https://github.com/alvarolinarescabre/auditoria-regla-cumplimiento-detectar-puertos)
+5. [Auditoría de creación de Access Keys sin MFA](https://github.com/alvarolinarescabre/auditoria-access-keys-sin-mfa)
+
+---
+
+## 4. Diseño de Soluciones de Monitorización
+
+1. [Métricas y Dashboards con CloudWatch](https://github.com/alvarolinarescabre/observabilidad-metricas-dashboard-clodwatch)
+2. [Alarmas y Notificaciones](https://github.com/alvarolinarescabre/observabilidad-alarmas-notificaciones)
+3. [Logs centralizados con CloudWatch Logs](https://github.com/alvarolinarescabre/observabilidad-logs-centralizados)
+4. [Trazabilidad distribuida con X-Ray](https://github.com/alvarolinarescabre/observabilidad-x-ray)
+5. [Observabilidad de contenedores (ECS)](https://github.com/alvarolinarescabre/observabilidad-ecs-fargate-container-insights)
+
+---
+
+## 5. Diseño de Soluciones de Almacenamiento de Datos – Parte I
+
+1. [Storage Ciclo de vida de datos en S3 (Lifecycle Rules hacia Glacier)](https://github.com/alvarolinarescabre/storage-ebs-volumenes)
+2. [EBS Volumenes gp3 vs io2, snapshots y restauracion](https://github.com/alvarolinarescabre/storage-ebs-volumenes)
+3. [Storage EFS compartido entre multiples instancias EC2](https://github.com/alvarolinarescabre/storage-efs-vs-ebs)
+4. [Storage Replicación multi-región de S3 (CRR) con control de versiones](https://github.com/alvarolinarescabre/storage-s3-crr)
+5. [AWS Backup: políticas centralizadas de respaldo multi-servicio](https://github.com/alvarolinarescabre/storage-aws-backup)
+
+---
+
+## 6. Diseño de Soluciones de Almacenamiento de Datos – Parte II
+
+1. [Database DynamoDB - tablas, claves primarias y CRUD basico](https://github.com/alvarolinarescabre/database-dynamodb-crud)
+2. [Database SQS: Colas estándar, visibilidad de mensajes y dead-letter queues](https://github.com/alvarolinarescabre/database-fudamentos-sqs)
+3. [Database ElastiCache para Redis — Cache-aside pattern delante de RDS](https://github.com/alvarolinarescabre/database-elasticache-redis-rds)
+4. [Database RDS Read Replicas: Escalado de lecturas y replicación asíncrona](https://github.com/alvarolinarescabre/database-rds-replicas)
+5. [AWS DMS: migración de bases de datos heterogéneas hacia AWS]()
+
+---
+
+## 7. Diseño de Soluciones de Integración de Aplicaciones
+
+1. [Serverless Orquestation Step Functions — Máquina de estados secuencial con manejo de errores y reintentos](https://github.com/alvarolinarescabre/serverless-orq-step-functions)
+2. [Serverless Orquestation Integracion Serverless: EventBridge - bus personalizado y reglas de filtrado](https://github.com/alvarolinarescabre/serverless-orq-eventbridge)
+3. [Serverless Orquestation SNS + SQS Fan-out: Un evento, múltiples consumidores desacoplados](https://github.com/alvarolinarescabre/serverless-orq-fanout)
+4. [Serverless Orquestation EventBridge + Step Functions — Arquitectura orientada a eventos (coreografía vs orquestación)](https://github.com/alvarolinarescabre/serverless-orq-choreo-vs-orch)
+5. [Serverless Orquestation Step Functions — Patrón Saga para transacciones distribuidas con compensación](https://github.com/alvarolinarescabre/serverless-orq-saga-pattern)
+
+---
+
+## 8. Diseño de Soluciones de Red – Parte I
+
+1. [Networking Security Groups vs Network ACLs — Capas de filtrado con estado y sin estado](https://github.com/alvarolinarescabre/networking-security-groups-vs-nacls)
+2. [Networking VPC Peering — Conectividad entre VPCs con rutas y grupos de seguridad cruzados](https://github.com/alvarolinarescabre/neworking-vpc-peering)
+3. [Networking VPC Endpoints — Acceso privado a S3 y DynamoDB sin salir a internet](https://github.com/alvarolinarescabre/networking-vpc-endpoints)
+4. [Networking AWS Transit Gateway — Hub-and-spoke para múltiples VPCs y conectividad centralizada](https://github.com/alvarolinarescabre/networking-transit-gateway-hub-and-spoken)
+5. [Networking VPC Flow Logs + análisis de tráfico — Auditoría y detección de anomalías de red](https://github.com/alvarolinarescabre/networking-vpc-flow-logs)
+
+---
+
+## 9. Diseño de Soluciones de Red – Parte II
+
+1. [Networking Route 53 — Zonas hospedadas, registros A/CNAME/Alias y resolución básica](https://github.com/alvarolinarescabre/networking-fundamentos-route53)
+2. [Networking ALB + Path-Based Routing — Enrutamiento por ruta hacia múltiples Target Groups](https://github.com/alvarolinarescabre/networking-alb-path-based-routing)
+3. [Networking Route 53: políticas de enrutamiento avanzadas (latencia, geolocalización, failover)](https://github.com/alvarolinarescabre/networking-route53-advanced)
+4. [Networking AWS Global Accelerator: enrutamiento global con IP anycast](https://github.com/alvarolinarescabre/networking-aws-global-accelerator)
+5. [Networking VPC Flow Logs y AWS Network Firewall: auditoría y protección de tráfico](https://github.com/alvarolinarescabre/networking-vpc-flow-logs-and-aws-network-firewall)
+
+---
+
+## 10. Diseño de Soluciones de Infraestructura – Parte I
+
+1. EC2: tipos de instancia, Auto Scaling Groups y políticas de escalado
+2. Lambda: fundamentos serverless, límites y patrones de invocación
+3. ECS con Fargate: contenedores gestionados sin administrar servidores
+4. EKS: fundamentos de Kubernetes gestionado en AWS
+5. Elastic Beanstalk: despliegue simplificado de aplicaciones web
+
+---
+
+## 11. Diseño de Soluciones de Infraestructura – Parte II
+
+1. Infraestructura como Código: CloudFormation avanzado (nested stacks, macros)
+2. AWS CDK: definición de infraestructura con lenguajes de programación
+3. CI/CD en AWS: CodePipeline, CodeBuild y CodeDeploy
+4. AWS Systems Manager: gestión de parches, sesiones y automatización de flotas
+5. Estrategias de migración: AWS Application Migration Service (MGN) y patrones de las 6 R's
+
+---
+
+## 12. Diseño de Soluciones de Continuidad del Negocio
+
+1. Estrategias de backup y recuperación: RPO/RTO y AWS Backup
+2. Arquitecturas Multi-AZ: alta disponibilidad dentro de una región
+3. Disaster Recovery: pilot light, warm standby y multi-sitio activo-activo
+4. AWS Elastic Disaster Recovery (DRS): recuperación ante desastres gestionada
+5. Simulacros de failover: pruebas controladas de conmutación por error
+
+---
+
+## 13. Controles de Seguridad
+
+1. Cifrado en reposo y en tránsito: KMS, ACM y gestión de claves
+2. AWS WAF y Shield: protección contra ataques web y DDoS
+3. GuardDuty y Security Hub: detección de amenazas y postura de seguridad centralizada
+4. AWS Inspector: evaluación de vulnerabilidades en cargas de trabajo
+5. Respuesta a incidentes: aislamiento automatizado y forense básico en AWS
