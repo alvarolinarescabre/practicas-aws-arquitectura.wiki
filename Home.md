@@ -95,7 +95,7 @@
 
 ## 10. Diseño de Soluciones de Infraestructura – Parte I
 
-1. EC2: tipos de instancia, Auto Scaling Groups y políticas de escalado
+1. [EC2: tipos de instancia, Auto Scaling Groups y políticas de escalado](https://github.com/alvarolinarescabre/infraestructura-ec2-auto-scaling-groups)
 2. Lambda: fundamentos serverless, límites y patrones de invocación
 3. ECS con Fargate: contenedores gestionados sin administrar servidores
 4. EKS: fundamentos de Kubernetes gestionado en AWS
