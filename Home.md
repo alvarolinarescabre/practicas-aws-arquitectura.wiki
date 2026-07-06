@@ -106,7 +106,7 @@
 ## 11. Diseño de Soluciones de Infraestructura – Parte II
 
 1. [Arquitecturas Serverless: Framework de Decisión y Arquitectura de Referencia](https://github.com/alvarolinarescabre/arquitecturas-serverless-framewrok-arquitectura)
-2. Arquitecturas Serverless: Patrones de Datos — Single-Table Design en DynamoDB 
+2. [Arquitecturas Serverless: Patrones de Datos — Single-Table Design en DynamoDB ](https://github.com/alvarolinarescabre/arquitecturas-serverless-single-table-design)
 3. Arquitecturas Serverless: Multi-Tenancy y Aislamiento de Costes
 4. AWS Systems Manager: gestión de parches, sesiones y automatización de flotas
 5. Estrategias de migración: AWS Application Migration Service (MGN) y patrones de las 6 R's
