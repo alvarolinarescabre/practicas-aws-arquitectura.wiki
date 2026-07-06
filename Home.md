@@ -105,9 +105,9 @@
 
 ## 11. Diseño de Soluciones de Infraestructura – Parte II
 
-1. Infraestructura como Código: CloudFormation avanzado (nested stacks, macros)
-2. AWS CDK: definición de infraestructura con lenguajes de programación
-3. CI/CD en AWS: CodePipeline, CodeBuild y CodeDeploy
+1. Arquitecturas Serverless: Framework de Decisión y Arquitectura de Referencia ]()
+2. Arquitecturas Serverless: Patrones de Datos — Single-Table Design en DynamoDB 
+3. Arquitecturas Serverless: Multi-Tenancy y Aislamiento de Costes
 4. AWS Systems Manager: gestión de parches, sesiones y automatización de flotas
 5. Estrategias de migración: AWS Application Migration Service (MGN) y patrones de las 6 R's
 
