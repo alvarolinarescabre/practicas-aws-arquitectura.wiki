@@ -99,13 +99,13 @@
 2. [Lambda: fundamentos serverless, límites y patrones de invocación](https://github.com/alvarolinarescabre/infraestructura-lambda-serverless)
 3. [ECS con Fargate: contenedores gestionados sin administrar servidores](https://github.com/alvarolinarescabre/infraestructura-ecs-fargate)
 4. [EKS: fundamentos de Kubernetes gestionado en AWS](https://github.com/alvarolinarescabre/infraestrutura-aws-eks)
-5. [Elastic Beanstalk: despliegue simplificado de aplicaciones web](https://github.com/alvarolinarescabre/ifraestrutura-elastic-beanstalk)
+5. [Elastic Beanstalk: despliegue simplificado de aplicaciones web](https://github.com/alvarolinarescabre/infraestrutura-elastic-beanstalk)
 
 ---
 
 ## 11. Diseño de Soluciones de Infraestructura – Parte II
 
-1. Arquitecturas Serverless: Framework de Decisión y Arquitectura de Referencia ]()
+1. [Arquitecturas Serverless: Framework de Decisión y Arquitectura de Referencia](https://github.com/alvarolinarescabre/arquitecturas-serverless-framewrok-arquitectura/wiki)
 2. Arquitecturas Serverless: Patrones de Datos — Single-Table Design en DynamoDB 
 3. Arquitecturas Serverless: Multi-Tenancy y Aislamiento de Costes
 4. AWS Systems Manager: gestión de parches, sesiones y automatización de flotas
