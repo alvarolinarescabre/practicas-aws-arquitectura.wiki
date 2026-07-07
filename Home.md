@@ -109,7 +109,7 @@
 2. [Arquitecturas Serverless: Patrones de Datos — Single-Table Design en DynamoDB ](https://github.com/alvarolinarescabre/arquitecturas-serverless-single-table-design)
 3. [Arquitecturas Serverless: Multi-Tenancy y Aislamiento de Costes](https://github.com/alvarolinarescabre/arquitecturas-serverless-multi-tenancy)
 4. [AWS Systems Manager: gestión de parches, sesiones y automatización de flotas](https://github.com/alvarolinarescabre/infraestructura-aws-system-manager)
-5. Estrategias de migración: AWS Application Migration Service (MGN) y patrones de las 6 R's
+5. [Infraestructura Optimización de Costes — Right-Sizing y Modelos de Compra](https://github.com/alvarolinarescabre/infraestructura-optimizacion-costes)
 
 ---
 
