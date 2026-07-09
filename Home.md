@@ -118,7 +118,7 @@
 1. [Estrategias de backup y recuperación: RPO/RTO y AWS Backup](https://github.com/alvarolinarescabre/continuidad-negocio-rpo-rto)
 2. [Arquitecturas Multi-AZ: alta disponibilidad dentro de una región](https://github.com/alvarolinarescabre/continuidad-negocio-arquitectura-multi-az)
 3. [Disaster Recovery: pilot light, warm standby y multi-sitio activo-activo](https://github.com/alvarolinarescabre/continuidad-negocio-pilot-light)
-4. AWS Elastic Disaster Recovery (DRS): recuperación ante desastres gestionada
+4. [AWS Elastic Disaster Recovery (DRS): recuperación ante desastres gestionada](https://github.com/alvarolinarescabre/continuidad-negocio-aws-drs)
 5. Simulacros de failover: pruebas controladas de conmutación por error
 
 ---
