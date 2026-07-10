@@ -127,6 +127,6 @@
 
 1. [Cifrado en reposo y en tránsito: KMS, ACM y gestión de claves](https://github.com/alvarolinarescabre/controles-seguridad-cifrado)
 2. [AWS WAF y Shield: protección contra ataques web y DDoS](https://github.com/alvarolinarescabre/controles-seguridad-aws-waf-and-shield)
-3. GuardDuty y Security Hub: detección de amenazas y postura de seguridad centralizada
+3. [GuardDuty y Security Hub: detección de amenazas y postura de seguridad centralizada](https://github.com/alvarolinarescabre/controles-seguridad-guarduty-security-hub)
 4. AWS Inspector: evaluación de vulnerabilidades en cargas de trabajo
 5. Respuesta a incidentes: aislamiento automatizado y forense básico en AWS
