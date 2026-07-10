@@ -129,4 +129,4 @@
 2. [AWS WAF y Shield: protección contra ataques web y DDoS](https://github.com/alvarolinarescabre/controles-seguridad-aws-waf-and-shield)
 3. [GuardDuty y Security Hub: detección de amenazas y postura de seguridad centralizada](https://github.com/alvarolinarescabre/controles-seguridad-guarduty-security-hub)
 4. [AWS Secrets Manager — Gestión Segura de Credenciales con Rotación Automática](https://github.com/alvarolinarescabre/controles-seguridad-aws-config)
-5. AWS Config: cumplimiento continuo con remediación automática
+5. [AWS Config: cumplimiento continuo con remediación automática](https://github.com/alvarolinarescabre/controles-seguridad-aws-config)
