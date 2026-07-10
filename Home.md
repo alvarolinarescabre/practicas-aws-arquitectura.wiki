@@ -125,7 +125,7 @@
 
 ## 13. Controles de Seguridad
 
-1. Cifrado en reposo y en tránsito: KMS, ACM y gestión de claves
+1. [Cifrado en reposo y en tránsito: KMS, ACM y gestión de claves](https://github.com/alvarolinarescabre/controles-seguridad-cifrado)
 2. AWS WAF y Shield: protección contra ataques web y DDoS
 3. GuardDuty y Security Hub: detección de amenazas y postura de seguridad centralizada
 4. AWS Inspector: evaluación de vulnerabilidades en cargas de trabajo
