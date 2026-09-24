@@ -76,8 +76,8 @@
 ## 8. Diseño de Soluciones de Red – Parte I
 
 1. [Networking Security Groups vs Network ACLs — Capas de filtrado con estado y sin estado](https://github.com/alvarolinarescabre/networking-security-groups-vs-nacls)
-2. [Networking VPC Peering — Conectividad entre VPCs con rutas y grupos de seguridad cruzados](https://github.com/alvarolinarescabre/neworking-vpc-peering)
-3. [Networking VPC Endpoints — Acceso privado a S3 y DynamoDB sin salir a internet](https://github.com/alvarolinarescabre/networking-vpc-endpoints)
+2. [Networking VPC Endpoints — Acceso privado a S3 y DynamoDB sin salir a internet](https://github.com/alvarolinarescabre/networking-vpc-endpoints)
+3. [Networking VPC Peering — Conectividad entre VPCs con rutas y grupos de seguridad cruzados](https://github.com/alvarolinarescabre/neworking-vpc-peering)
 4. [Networking AWS Transit Gateway — Hub-and-spoke para múltiples VPCs y conectividad centralizada](https://github.com/alvarolinarescabre/networking-transit-gateway-hub-and-spoken)
 5. [Networking VPC Flow Logs + análisis de tráfico — Auditoría y detección de anomalías de red](https://github.com/alvarolinarescabre/networking-vpc-flow-logs)
 
